@@ -31,4 +31,3 @@ To revert, simply disable or uninstall the module and reboot.
 ## Credits
 
 * Diagnosed and built with **Antigravity (Gemini)**.
-
