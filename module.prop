@@ -1,0 +1,6 @@
+id=ace6t_uw_fix
+name=OnePlus Ace 6T (PLR110) 0.6x Ultrawide Fix
+version=v1.1.0
+versionCode=110
+author=intertiexd
+description=Fixes 0.6x ultrawide MVG SAT warp distortion on OnePlus Ace 6T (PLR110) running AxionOS / AOSP macan builds by patching mvg_sat_config.json and CameraHWConfiguration.config dynamically at install time.
