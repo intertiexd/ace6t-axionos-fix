@@ -1,33 +1,62 @@
-# OnePlus Ace 6T (`PLR110`) — 0.6x Ultrawide Fix for AxionOS (`macan`)
+# OnePlus Ace 6T (`PLR110` / `macanc`) — Full Camera Fix for AxionOS (`macan`)
 
-A lightweight, systemless **KernelSU / ReSukiSU / Magisk / APatch** module that fixes the severely stretched/clamped `0.6x` ultrawide camera image on the **OnePlus Ace 6T (`PLR110`)** running **AxionOS (`macan`)** (and similar AOSP builds bundling OnePlus 15R `odm` camera configs + `OplusCamera`).
+A systemless **ReSukiSU / KernelSU / Magisk / APatch** module that fixes **all rear and front camera issues** when running **AxionOS (`macan`)** — or other AOSP ROMs built for the global **OnePlus 15R (`CPH2767`)** — on the Chinese **OnePlus Ace 6T (`PLR110`)**.
+
+> **Upgrading from v1.x?** v1.x only patched two config files as a workaround for `0.6x` ultrawide distortion. **v2.0.0 completely replaces v1.x** by solving the actual root cause natively across all lenses (and automatically removes legacy `ace6t_uw_fix` on install).
+
+---
 
 ## Root Cause
 
-On `PLR110` running `macan` (OnePlus 15R) camera configs, switching to `0.6x` in **PHOTO** mode causes OPlus's MVG SAT fusion engine (`com.oplus.node.mvgsat.so` / `OplusSATFusionOfflineReprocess`) to fail matrix inversion every frame:
+Although the **OnePlus Ace 6T (`PLR110`, `ro.boot.prjname=24855`)** and global **OnePlus 15R (`CPH2767`, `OP612DL1`)** share the same Snapdragon 8 Gen 5 (`SM8845`) platform, their camera hardware profiles and `/odm` camera binaries are **not identical**:
 
-```text
-E MVG : feature_aid.cpp:534 optimize_intrinsic() optimization result, failed to lm_for_cammera
-E MVG : maths.cpp:219 inv() sum is zero!
-```
+* AxionOS (`macan`) ships `/odm` extracted from the global **OnePlus 15R (`macanEx`)**.
+* Inside `/odm/lib64/camera/` and `/odm/etc/camera/`, **only `macanEx{Front,Main,Wide}`** sensor drivers, tuning binaries, AWB parameters, DNG matrices, and camera configs exist — **zero `macan{Front,Main,Wide}` (`PLR110`) files**.
+* On top of main/ultrawide tuning and calibration differences, the **15R uses a 32MP front sensor with autofocus (`0x32e2`)**, while the **Ace 6T uses a fixed-focus 16MP Sony IMX471 (`0x471`)**.
 
-This corrupts the 33×25 SAT warp grid, shoving the valid `0.6x` image into the top-right corner and stretching/clamping the left and bottom edges (while **PRO** mode `0.6x`, which bypasses MVG SAT, remains completely normal).
+---
 
-## What This Module Does
+## What It Appears Like (Symptoms on Stock AxionOS)
 
-No proprietary vendor files are redistributed — at install time (`customize.sh`), the module copies your ROM's own `/odm/etc/camera/` configs and applies two targeted patches, then bind-mounts them in `post-fs-data.sh` with the proper `u:object_r:vendor_configs_file:s0` SELinux context before `vendor.camera-provider` starts:
+On an unpatched OnePlus Ace 6T running AxionOS (`macan`), the camera app exhibits all four of these symptoms:
 
-1. **`/odm/etc/camera/mvg_sat_config.json`**: Sets `warp_mode` to `0` and zeroes `align_strength_preview` / `align_strength_video` / `align_strength_fallback`.
-2. **`/odm/etc/camera/CameraHWConfiguration.config`**: Switches `CustomFusionPipelineName` from `OplusSATFusionOfflineReprocess` to `OplusSATOfflineReprocess`.
+1. **`1x` shutter freezes and never saves:** Pressing the shutter button hangs the capture pipeline and leaves `DCIM/Camera/` empty (`msm_cvp` / `GMEfusion` fails matrix validation: `ValidateTransformMatrix: actualVal 0.0`).
+2. **`2x` zoom instantly crashes/quits the Camera app:** Switching to `2x` triggers a `SIGABRT` in `vendor.qti.camera.provider-service_64` (`Usecase::DumpSystemEvent` / `qsc setting write failed`).
+3. **`0.6x` ultrawide looks severely stretched/warped:** In PHOTO mode, the image is shoved toward the corner with stretched/clamped edges (`MVG` logs `optimize_intrinsic() failed` and `inv() sum is zero!` every frame).
+4. **Front selfie camera fails to open/probe:** Kernel logs show `macanExFront read id: 0x0 expected id 0x32e2`.
+
+---
+
+## What Our Module Fixes
+
+This module packages **only the 58 differing camera files** (~32 MB compressed) from stock **`PLR110_16.0.10.500 (CN01)`** `odm.img` and mounts them systemlessly at early boot (`post-fs-data.sh`) before the camera HAL starts:
+
+* **`1x` main camera (`macanMain`, `0x906`)** — shutter works cleanly and saves full-res photos with zero freeze.
+* **`2x` in-sensor zoom (`SHDRINSENSORZOOM`)** — switches and captures with zero HAL crashes.
+* **`0.6x` ultrawide (`macanWide`, `0x5608`)** — fixed natively with full lens distortion correction intact.
+* **16MP front camera (`macanFront`, IMX471 `0x471`)** — probes and works cleanly.
+
+### Why a Module Instead of Flashing `odm.img` in `fastbootd`?
+
+Flashing the full ColorOS `PLR110` `odm.img` over AxionOS can **bootloop** the ROM because ColorOS `/odm` replaces AxionOS's SELinux policy (`odm_sepolicy.cil`), VINTF manifests, and hardware services (NFC, KeyMint, fingerprint, audio) — and gets wiped on every AxionOS OTA update anyway.
+
+By contrast, this module:
+* Uses a clean read-only Magic Mount (`tmpfs` + `mount --bind`) to hide the 15R `macanEx*` / `libafCustomParam_Cam1.bin` files while keeping stock `/odm` AI models and `components/` untouched.
+* Guards both installation (`customize.sh`) and boot (`post-fs-data.sh`) with `ro.boot.prjname == 24855` so it cannot accidentally activate on a real OnePlus 15R (`24877`).
+* Survives AxionOS OTA updates and can be disabled in one tap.
+
+---
 
 ## Installation
 
-1. Download `Ace6T-UW-Fix-v1.1.0.zip` from **Releases**.
-2. Flash in **ReSukiSU / KernelSU / Magisk / APatch**.
-3. Reboot.
+1. Download **`Ace6T-Camera-Fix-v2.0.0.zip`** from **[Releases](https://github.com/intertiexd/ace6t-axionos-fix/releases)** *(do not download GitHub's "Source code" zip — the release zip contains the `PLR110` camera files)*.
+2. Flash the zip in **ReSukiSU / KernelSU / Magisk / APatch**.
+3. Reboot and enjoy all lenses (`0.6x`, `1x`, `2x`, and front camera).
 
-To revert, simply disable or uninstall the module and reboot.
+To revert, simply disable or uninstall the module in your root manager and reboot.
+
+---
 
 ## Credits
 
-* Diagnosed and built with **Antigravity (Gemini)**.
+* Diagnosed, engineered, and built with **Antigravity (Gemini)**.
