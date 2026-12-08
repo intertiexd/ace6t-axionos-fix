@@ -36,7 +36,9 @@ This module packages **only the 58 differing camera files** (~32 MB compressed) 
 * **`0.6x` ultrawide (`macanWide`, `0x5608`)** — fixed natively with full lens distortion correction intact.
 * **16MP front camera (`macanFront`, IMX471 `0x471`)** — probes and works cleanly.
 
-### Why a Module Instead of Flashing `odm.img` in `fastbootd`?
+---
+
+## Why a Module Instead of Flashing `odm.img` in `fastbootd`?
 
 Flashing the full ColorOS `PLR110` `odm.img` over AxionOS can **bootloop** the ROM because ColorOS `/odm` replaces AxionOS's SELinux policy (`odm_sepolicy.cil`), VINTF manifests, and hardware services (NFC, KeyMint, fingerprint, audio) — and gets wiped on every AxionOS OTA update anyway.
 
@@ -49,11 +51,19 @@ By contrast, this module:
 
 ## Installation
 
-1. Download **`Ace6T-Camera-Fix-v2.0.0.zip`** from **[Releases](https://github.com/intertiexd/ace6t-axionos-fix/releases)** *(do not download GitHub's "Source code" zip — the release zip contains the `PLR110` camera files)*.
+1. Download module from **[Releases](https://github.com/intertiexd/ace6t-axionos-fix/releases)**.
 2. Flash the zip in **ReSukiSU / KernelSU / Magisk / APatch**.
-3. Reboot and enjoy all lenses (`0.6x`, `1x`, `2x`, and front camera).
+3. Reboot to apply.
 
 To revert, simply disable or uninstall the module in your root manager and reboot.
+
+---
+
+## Compatible Devices We Tested
+
+1. OnePlus Ace 6T ``macanc`` running AxionOS for ``macan``
+
+This should work on any AOSP for ``macan`` port on ``macanc``
 
 ---
 
