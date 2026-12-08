@@ -1,34 +1,28 @@
 #!/system/bin/sh
 
-ui_print "*********************************************"
-ui_print " OnePlus Ace 6T (PLR110) 0.6x Ultrawide Fix "
-ui_print "*********************************************"
+ui_print "**************************************************"
+ui_print " OnePlus Ace 6T (PLR110) Full Camera Fix (v2.0.0) "
+ui_print "**************************************************"
 
-mkdir -p "$MODPATH/files"
-
-SAT_SRC="/odm/etc/camera/mvg_sat_config.json"
-HW_SRC="/odm/etc/camera/CameraHWConfiguration.config"
-
-if [ ! -f "$SAT_SRC" ] || [ ! -f "$HW_SRC" ]; then
-  abort "! Required /odm/etc/camera config files not found. Is this a macan/PLR110 ROM with OplusCamera?"
+PRJ="$(getprop ro.boot.prjname)"
+if [ "$PRJ" != "24855" ]; then
+  abort "! Unsupported device (ro.boot.prjname=$PRJ). This module is strictly for OnePlus Ace 6T (PLR110 / 24855), NOT OnePlus 15R (24877)."
 fi
 
-ui_print "- Patching mvg_sat_config.json (disabling broken MVG SAT warp/alignment)..."
-cp "$SAT_SRC" "$MODPATH/files/mvg_sat_config.json"
-sed -i \
-  -e 's/"warp_mode": 1/"warp_mode": 0/g' \
-  -e 's/"align_strength_preview": \[[^]]*\]/"align_strength_preview": [0.0, 0.0, 0.0]/g' \
-  -e 's/"align_strength_video": \[[^]]*\]/"align_strength_video": [0.0, 0.0, 0.0]/g' \
-  -e 's/"align_strength_fallback": \[[^]]*\]/"align_strength_fallback": [0.0, 0.0, 0.0]/g' \
-  "$MODPATH/files/mvg_sat_config.json"
+if [ ! -d "$MODPATH/odm/lib64/camera" ] || [ ! -d "$MODPATH/odm/etc/camera" ]; then
+  abort "! Missing PLR110 camera payload (odm/). Please flash the full release zip from GitHub Releases."
+fi
 
-ui_print "- Patching CameraHWConfiguration.config (OplusSATFusionOfflineReprocess -> OplusSATOfflineReprocess)..."
-cp "$HW_SRC" "$MODPATH/files/CameraHWConfiguration.config"
-sed -i \
-  's/OplusSATFusionOfflineReprocess/OplusSATOfflineReprocess/g' \
-  "$MODPATH/files/CameraHWConfiguration.config"
+# Clean up legacy v1.x ultrawide-only module to avoid mount conflicts
+if [ -d "/data/adb/modules/ace6t_uw_fix" ]; then
+  ui_print "- Upgrading from legacy ace6t_uw_fix (v1.x): scheduling removal..."
+  touch "/data/adb/modules/ace6t_uw_fix/remove"
+fi
 
-chmod 0644 "$MODPATH/files/mvg_sat_config.json" "$MODPATH/files/CameraHWConfiguration.config"
+ui_print "- Setting permissions on PLR110 camera payload..."
+find "$MODPATH/odm" -type d -exec chmod 0755 {} +
+find "$MODPATH/odm" -type f -exec chmod 0644 {} +
 chmod 0755 "$MODPATH/post-fs-data.sh"
 
-ui_print "- Done! Reboot to apply."
+ui_print "- Installed! Fixes 1x shutter, 2x zoom, 0.6x ultrawide, and 16MP front cam."
+ui_print "- Reboot to apply."
