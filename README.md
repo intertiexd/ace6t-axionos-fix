@@ -2,7 +2,7 @@
 
 A systemless **ReSukiSU / KernelSU / Magisk / APatch** module that fixes **all rear and front camera issues** when running **AxionOS (`macan`)** — or other AOSP ROMs built for the global **OnePlus 15R (`CPH2767`)** — on the Chinese **OnePlus Ace 6T (`PLR110`)**.
 
-> **Upgrading from v1.x?** v1.x only patched two config files as a workaround for `0.6x` ultrawide distortion. **v2.0.0 completely replaces v1.x** by solving the actual root cause natively across all lenses (and automatically removes legacy `ace6t_uw_fix` on install).
+> **Upgrading from v1.x?** v1.x only patched two config files as a workaround for `0.6x` ultrawide distortion. **v2.x completely replaces v1.x** by solving the actual root cause natively across all lenses (and automatically removes legacy `ace6t_uw_fix` on install).
 
 ---
 
@@ -36,34 +36,24 @@ This module packages **only the 58 differing camera files** (~32 MB compressed) 
 * **`0.6x` ultrawide (`macanWide`, `0x5608`)** — fixed natively with full lens distortion correction intact.
 * **16MP front camera (`macanFront`, IMX471 `0x471`)** — probes and works cleanly.
 
----
-
-## Why a Module Instead of Flashing `odm.img` in `fastbootd`?
+### Why a Module Instead of Flashing `odm.img` in `fastbootd`?
 
 Flashing the full ColorOS `PLR110` `odm.img` over AxionOS can **bootloop** the ROM because ColorOS `/odm` replaces AxionOS's SELinux policy (`odm_sepolicy.cil`), VINTF manifests, and hardware services (NFC, KeyMint, fingerprint, audio) — and gets wiped on every AxionOS OTA update anyway.
 
 By contrast, this module:
-* Uses a clean read-only Magic Mount (`tmpfs` + `mount --bind`) to hide the 15R `macanEx*` / `libafCustomParam_Cam1.bin` files while keeping stock `/odm` AI models and `components/` untouched.
+* Uses a clean read-only Magic Mount (`tmpfs` + `mount --bind`) to hide the 15R `macanEx*` / `libafCustomParam_Cam1.bin` files while keeping stock `/odm` AI models and `components/` untouched, and remains fully compatible with ReSukiSU / KernelSU `try_umount`.
 * Guards both installation (`customize.sh`) and boot (`post-fs-data.sh`) with `ro.boot.prjname == 24855` so it cannot accidentally activate on a real OnePlus 15R (`24877`).
-* Survives AxionOS OTA updates and can be disabled in one tap.
+* Survives AxionOS OTA updates, supports in-app updates via `updateJson`, and can be disabled in one tap.
 
 ---
 
 ## Installation
 
-1. Download module from **[Releases](https://github.com/intertiexd/ace6t-axionos-fix/releases)**.
+1. Download the latest **`Ace6T-Camera-Fix-v2.x.zip`** from **[Releases](https://github.com/intertiexd/ace6t-axionos-fix/releases)** *(do not download GitHub's "Source code" zip — the release zip contains the `PLR110` camera files)*.
 2. Flash the zip in **ReSukiSU / KernelSU / Magisk / APatch**.
-3. Reboot to apply.
+3. Reboot and enjoy all lenses (`0.6x`, `1x`, `2x`, and front camera).
 
 To revert, simply disable or uninstall the module in your root manager and reboot.
-
----
-
-## Compatible Devices We Tested
-
-1. OnePlus Ace 6T ``macanc`` running AxionOS for ``macan``
-
-This should work on any AOSP for ``macan`` port on ``macanc``
 
 ---
 
