@@ -1,6 +1,6 @@
-id=ace6t_uw_fix
-name=OnePlus Ace 6T (PLR110) 0.6x Ultrawide Fix
-version=v1.1.0
-versionCode=110
+id=ace6t_camera_fix
+name=OnePlus Ace 6T (PLR110) Full Camera Fix for AxionOS
+version=v2.0.0
+versionCode=200
 author=intertiexd
-description=Fixes 0.6x ultrawide MVG SAT warp distortion on OnePlus Ace 6T (PLR110) running AxionOS / AOSP macan builds by patching mvg_sat_config.json and CameraHWConfiguration.config dynamically at install time.
+description=Fixes 1x shutter freeze, 2x crash, 0.6x ultrawide distortion, and 16MP front camera (IMX471) on OnePlus Ace 6T (PLR110) running macan (OnePlus 15R) AxionOS builds by systemlessly mounting stock PLR110 /odm camera drivers, tuning bins, and configs.
