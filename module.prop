@@ -4,3 +4,4 @@ version=v2.0.0
 versionCode=200
 author=intertiexd
 description=Fixes 1x shutter freeze, 2x crash, 0.6x ultrawide distortion, and 16MP front camera (IMX471) on OnePlus Ace 6T (PLR110) running macan (OnePlus 15R) AxionOS builds by systemlessly mounting stock PLR110 /odm camera drivers, tuning bins, and configs.
+updateJson=https://raw.githubusercontent.com/intertiexd/ace6t-axionos-fix/main/update.json
